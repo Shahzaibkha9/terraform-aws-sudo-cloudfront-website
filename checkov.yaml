@@ -1,0 +1,46 @@
+compact: true
+quiet: true
+framework:
+  - terraform
+
+# Examples are demonstration configs - not production hardened.
+# Strict security checks run only on the module root.
+skip-path:
+  - examples/
+
+# Every skip below has been verified by running checkov with the skip removed
+# and confirming the check fires on this module.
+skip-check:
+  # CKV_AWS_68: CloudFront WAF association is caller's choice depending on their
+  # security posture and existing WAF ACLs. Attach aws_wafv2_web_acl_association
+  # outside the module.
+  - CKV_AWS_68
+  # CKV_AWS_310: Origin failover requires multi-region HA setup beyond this
+  # single-origin static-site module.
+  - CKV_AWS_310
+  # CKV_AWS_374: Geo restriction is strictly caller-defined based on business markets.
+  - CKV_AWS_374
+  # CKV2_AWS_32: Response headers policy content is caller-defined (security headers
+  # vary per app).
+  - CKV2_AWS_32
+  # CKV2_AWS_47: Log4j AMR is a WAF rule concern; this module does not manage WAF.
+  - CKV2_AWS_47
+  # CKV2_AWS_42: Custom SSL via acm_certificate_arn is already supported; callers
+  # who omit it opt into the CloudFront default certificate.
+  - CKV2_AWS_42
+  # CKV_AWS_144: Cross-region replication of origin bucket is overkill for most
+  # static-site patterns and requires caller-managed replication IAM.
+  - CKV_AWS_144
+  # CKV_AWS_18: Access logging requires a caller-managed target bucket to avoid
+  # bootstrap loops on the origin bucket.
+  - CKV_AWS_18
+  # CKV_AWS_145: KMS encryption on the origin bucket requires a caller-provided
+  # CMK; AES256 server-side encryption is already enforced as the safe default.
+  - CKV_AWS_145
+  # CKV2_AWS_62: Event notifications are caller-defined based on downstream pipelines.
+  - CKV2_AWS_62
+  # CKV2_AWS_61: Lifecycle rules are caller-defined based on asset retention needs.
+  - CKV2_AWS_61
+  # CKV_AWS_86: CloudFront access logging requires a caller-managed target bucket
+  # with the log-delivery ACL grant; attach logging_config outside the module.
+  - CKV_AWS_86

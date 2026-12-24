@@ -6,6 +6,32 @@ resource "aws_s3_bucket" "s3_cloudfront_bucket" {
   })
 }
 
+resource "aws_s3_bucket_public_access_block" "s3_cloudfront_bucket" {
+  bucket                  = aws_s3_bucket.s3_cloudfront_bucket.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "s3_cloudfront_bucket" {
+  bucket = aws_s3_bucket.s3_cloudfront_bucket.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_versioning" "s3_cloudfront_bucket" {
+  bucket = aws_s3_bucket.s3_cloudfront_bucket.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
 resource "aws_s3_bucket_policy" "s3_policy_cloudfront_origin" {
   bucket = aws_s3_bucket.s3_cloudfront_bucket.id
   policy = <<CLOUDFRONTPOLICY
@@ -70,9 +96,9 @@ resource "aws_cloudfront_origin_access_identity" "cloudfront_origin_id" {
 
 resource "aws_cloudfront_distribution" "distribution" {
 
-  aliases = local.aliases
-  comment = var.comment
-  default_root_object             = var.default_root_object
+  aliases             = local.aliases
+  comment             = var.comment
+  default_root_object = var.default_root_object
 
   default_cache_behavior {
     allowed_methods = [
@@ -151,7 +177,7 @@ data "aws_route53_zone" "route53_cloudfront_zone" {
   name = local.zone_name
 }
 resource "aws_route53_record" "route53_distribution_record" {
-  count = var.zone_name != null ? 1 : 0
+  count           = var.zone_name != null ? 1 : 0
   allow_overwrite = true
   name            = var.domain_name
   type            = "A"

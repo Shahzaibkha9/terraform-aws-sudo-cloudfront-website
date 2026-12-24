@@ -35,12 +35,6 @@ variable "bucket_name" {
   default     = ""
 }
 
-variable "acl" {
-  type        = string
-  description = "ACL for S3 objects uploaded via source_file."
-  default     = "private"
-}
-
 variable "tags" {
   type        = map(string)
   description = "Tags to apply to all resources created by this module."
